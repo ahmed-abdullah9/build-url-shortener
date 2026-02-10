@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShortURL - URL Shortener</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-link"></i>
+                    <h1>ShortURL</h1>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-tab="shorten">
+                        <i class="fas fa-scissors"></i>
+                        Shorten
+                    </button>
+                    <button class="nav-btn" data-tab="links">
+                        <i class="fas fa-list"></i>
+                        My Links
+                    </button>
+                    <button class="nav-btn" data-tab="analytics">
+                        <i class="fas fa-chart-bar"></i>
+                        Analytics
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Shorten URL Tab -->
+            <section class="tab-content active" id="shorten">
+                <div class="shorten-section">
+                    <div class="hero">
+                        <h2>Shorten Your URLs</h2>
+                        <p>Create short, memorable links and track their performance with detailed analytics.</p>
+                    </div>
+
+                    <div class="url-form-card">
+                        <form id="shortenForm" class="url-form">
+                            <div class="form-group">
+                                <label for="originalUrl">Original URL</label>
+                                <input 
+                                    type="url" 
+                                    id="originalUrl" 
+                                    placeholder="https://example.com/your-long-url"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="customAlias">Custom Alias (Optional)</label>
+                                    <input 
+                                        type="text" 
+                                        id="customAlias" 
+                                        placeholder="my-custom-link"
+                                        maxlength="50"
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label for="expiryDate">Expiry Date (Optional)</label>
+                                    <input type="datetime-local" id="expiryDate">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-scissors"></i>
+                                Shorten URL
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div id="resultSection" class="result-section" style="display: none;">
+                        <div class="result-card">
+                            <div class="result-header">
+                                <h3>Your shortened URL is ready!</h3>
+                            </div>
+                            <div class="result-content">
+                                <div class="short-url-display">
+                                    <input type="text" id="shortUrlInput" readonly>
+                                    <button class="btn-copy" id="copyBtn">
+                                        <i class="fas fa-copy"></i>
+                                        Copy
+                                    </button>
+                                </div>
+                                <div class="result-details">
+                                    <div class="detail-item">
+                                        <span class="label">Original URL:</span>
+                                        <span class="value" id="originalUrlDisplay"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Created:</span>
+                                        <span class="value" id="createdAtDisplay"></span>
+                                    </div>
+                                    <div class="detail-item" id="expiryDisplay" style="display: none;">
+                                        <span class="label">Expires:</span>
+                                        <span class="value" id="expiresAtDisplay"></span>
+                                    </div>
+                                </div>
+                                <div class="qr-code-section">
+                                    <h4>QR Code</h4>
+                                    <img id="qrCode" alt="QR Code" class="qr-image">
+                                    <button class="btn-secondary" id="downloadQR">
+                                        <i class="fas fa-download"></i>
+                                        Download QR Code
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Links Tab -->
+            <section class="tab-content" id="links">
+                <div class="links-section">
+                    <div class="section-header">
+                        <h2>My Links</h2>
+                        <button class="btn-refresh" id="refreshLinks">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="links-list" id="linksList">
+                        <!-- Links will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Tab -->
+            <section class="tab-content" id="analytics">
+                <div class="analytics-section">
+                    <div class="section-header">
+                        <h2>Link Analytics</h2>
+                        <select id="linkSelect" class="link-select">
+                            <option value="">Select a link to view analytics</option>
+                        </select>
+                    </div>
+
+                    <div id="analyticsContent" class="analytics-content">
+                        <!-- Analytics will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Processing...</span>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="linkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Link Details</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
